@@ -2,6 +2,11 @@
 name = "bastion-mcp"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+repository = "https://github.com/yuyu1025/bastionmcp"
+readme = "README.md"
+keywords = ["mcp", "bastion", "ssh", "tmux", "devops"]
+categories = ["command-line-utilities", "network-programming", "web-programming"]
 description = "AI-Native multi-host cloud bastion server with MCP Streamable HTTP, tree-sitter-bash AST policy engine, and VAPID Web Push PWA approval console"
 
 [dependencies]
