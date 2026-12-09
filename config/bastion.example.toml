@@ -1,0 +1,28 @@
+[server]
+listen = "127.0.0.1:8787"
+# 对外访问的完整 HTTPS 域名（用于 Web Push 通知跳转、Cookie Secure 判定与 Origin 校验）
+external_url = "https://bastion.example.com"
+# MCP 端点 Bearer Token（配合 Cloudflare Access 或反向代理使用）
+mcp_bearer_token = "bmcp_live_replace_with_strong_random_token"
+# Web 审批台登录密码哈希（使用 `bastion-mcp hash-password` 生成 Argon2id 哈希）
+web_admin_password_hash = "$argon2id$v=19$m=19456,t=2,p=1$replace_me$replace_me"
+# 可选：额外允许的浏览器/MCP 客户端 Origin 白名单
+allowed_origins = []
+
+[storage]
+sqlite_path = "./data/bastion.db"
+
+[execution]
+default_timeout_secs = 30
+# 单次返回给模型的最大输出字节数（超出自动 UTF-8 安全截断头尾）
+max_output_bytes = 8192
+# 审批单默认 5 分钟过期
+approval_ttl_secs = 300
+# 审批卡片"批准并信任同类命令"默认有效分钟数
+grace_window_mins = 15
+
+[web_push]
+# 使用 `bastion-mcp gen-vapid` 自动生成 P-256 VAPID 密钥对（Base64URL 无填充）
+vapid_private_key = ""
+vapid_public_key = ""
+contact_email = "mailto:admin@example.com"

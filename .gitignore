@@ -1,0 +1,11 @@
+/target
+/data
+/config/bastion.toml
+/config/hosts.toml
+/config/policies.toml
+/web-ui/node_modules
+/web-ui/dist
+*.db
+*.db-shm
+*.db-wal
+.DS_Store

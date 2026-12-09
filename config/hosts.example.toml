@@ -1,0 +1,45 @@
+[[hosts]]
+id = "hk-gateway"
+name = "香港边缘网关"
+env = "prod"                     # prod | staging | dev
+tags = ["edge", "proxy", "sing-box"]
+description = "运行 sing-box 与 Caddy 反代的边缘节点"
+approval_mode = "suggest"        # suggest | auto-edit | full-auto
+
+[hosts.ssh]
+address = "100.64.0.11:22"       # 建议走 Tailscale 内网 IP
+username = "ops"
+private_key_path = "/etc/bastion/keys/id_ed25519"
+tmux_session = "bastion_agent"
+# 推荐配置 SHA256 主机指纹或 known_hosts_path（默认严格校验，防止 MITM）
+host_key_fingerprint = "SHA256:replace_with_real_server_fingerprint"
+# known_hosts_path = "/etc/bastion/known_hosts"
+insecure_ignore_host_key = false
+
+[hosts.security]
+# 禁止任何工具读取或操作的敏感路径前缀（自动结合 cwd 与 realpath 归一化校验）
+denied_paths = [
+  "/root/.ssh",
+  "/etc/shadow",
+  "/etc/bastion",
+  "/etc/sing-box/config.json"
+]
+
+[[hosts]]
+id = "home-nas"
+name = "本地 Linux 服务器"
+env = "dev"
+tags = ["homelab", "docker", "media"]
+description = "运行 Docker 服务与测试环境的本地节点"
+approval_mode = "auto-edit"      # 允许工作目录内常规文件编辑，仅高危系统操作需审批
+
+[hosts.ssh]
+address = "100.64.0.22:22"
+username = "devuser"
+private_key_path = "/etc/bastion/keys/id_ed25519"
+tmux_session = "bastion_agent"
+# 仅限受控实验环境可显式关闭 Host Key 校验
+insecure_ignore_host_key = false
+
+[hosts.security]
+denied_paths = ["/root/.ssh", "/etc/shadow"]

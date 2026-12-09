@@ -1,0 +1,27 @@
+[Unit]
+Description=BastionMCP AI-Native Multi-Host Cloud Bastion
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bastion
+Group=bastion
+WorkingDirectory=/var/lib/bastion
+ExecStart=/usr/local/bin/bastion-mcp serve --config-dir /etc/bastion
+Restart=on-failure
+RestartSec=3s
+Environment=RUST_LOG=bastion_mcp=info,tower_http=info
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/bastion
+ReadOnlyPaths=/etc/bastion
+CapabilityBoundingSet=
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

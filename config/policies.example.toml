@@ -1,0 +1,54 @@
+# 三种权限模式定义：
+# - suggest   (最严格，适合 prod): 仅 Tier 0 纯只读命令自动放行，其余全部进 Web 审批
+# - auto-edit (均衡，适合 dev): Tier 0 只读 + Tier 1 常规工作区文件读写自动放行；Tier 2 服务/系统变更进 Web 审批
+# - full-auto (全自动，仅限隔离实验机): Tier 0/1/2 全部自动放行，仅拦截 Tier 3 毁灭性命令与 denied_paths
+
+[rules]
+# Tier 0: 纯只读诊断命令（不含写重定向/危险参数；env 仅裸调用时放行）
+tier0_readonly_commands = [
+  "ls", "ll", "pwd", "whoami", "id", "uname", "uptime", "date",
+  "cat", "head", "tail", "wc", "grep", "rg", "awk", "sed",
+  "find", "stat", "file", "du", "df", "free", "ps", "echo", "printf",
+  "ss", "netstat", "ip", "ping", "dig", "nslookup", "traceroute",
+  "journalctl", "dmesg", "env", "printenv", "which", "whereis",
+  "hostname", "lscpu", "lsblk", "free", "realpath", "readlink", "basename", "dirname",
+  "sort", "uniq", "cut", "tr", "jq", "yq", "yq", "diff", "md5sum", "sha256sum",
+  "true", "false", "test", "[", "cd", "export"
+]
+
+# Tier 1: 常规工作区文件操作命令（仅在非系统敏感目录下生效；写入 /etc /usr /boot /sys /proc 自动升级为 Tier 2）
+tier1_workspace_commands = [
+  "mkdir", "touch", "cp", "mv", "tee", "ln", "chmod", "tar", "unzip", "gzip", "gunzip"
+]
+
+# 禁止在 Tier 1 自动放行的系统敏感目录前缀（命中时自动升级为 Tier 2）
+protected_system_paths = [
+  "/etc", "/usr", "/boot", "/sys", "/proc", "/dev", "/sbin", "/bin", "/lib", "/lib64", "/root"
+]
+
+# Tier 0 子命令白名单（针对 docker / systemctl / git / kubectl 等多子命令 CLI）
+[rules.subcommand_readonly]
+docker = ["ps", "logs", "inspect", "images", "stats", "info", "version", "network ls", "volume ls", "compose ps", "compose logs", "compose config"]
+systemctl = ["status", "is-active", "is-enabled", "list-units", "list-timers", "cat", "show"]
+git = ["status", "log", "diff", "branch", "show", "rev-parse", "remote", "tag"]
+kubectl = ["get", "describe", "logs", "top", "version", "cluster-info"]
+ip = ["addr", "a", "route", "r", "link", "l", "neigh", "n"]
+
+# Tier 3: 硬性拒绝的毁灭性命令（即使 full-auto 或 15 分钟信任也不允许执行）
+[rules.tier3_hard_deny]
+commands = ["mkfs", "mkfs.ext4", "mkfs.xfs", "mkfs.btrfs", "fdisk", "parted", "gdisk", "dd", "shutdown", "reboot", "poweroff", "halt", "init", "telinit", "wipefs", "shred"]
+dangerous_patterns = [
+  "rm\\s+(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r)\\s+(/|/\\*|/etc|/usr|/var|/boot|/home|/root)(\\s|$|/)",
+  ":\\(\\)\\s*\\{\\s*:\\|:\\&\\s*\\};:",
+  ">\\s*/dev/sd[a-z]",
+  ">\\s*/dev/nvme[0-9]"
+]
+
+# 输出脱敏规则（返回给大模型及审计预览前强制替换）
+[redaction]
+enabled = true
+patterns = [
+  '(?i)((?:api[_-]?key|secret|token|password|passwd|access[_-]?key|client[_-]?secret|private[_-]?key)\s*[:=]\s*["\x27]?)([A-Za-z0-9_\-\.\/\+]{8,})(["\x27]?)',
+  '(?i)(Authorization:\s*Bearer\s+)([A-Za-z0-9\-\._~\+\/]+=*)',
+  '(-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----)[\s\S]*?(-----END [A-Z0-9 ]+ PRIVATE KEY-----)'
+]

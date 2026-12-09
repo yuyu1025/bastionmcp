@@ -1,0 +1,56 @@
+[package]
+name = "bastion-mcp"
+version = "0.1.0"
+edition = "2024"
+description = "AI-Native multi-host cloud bastion server with MCP Streamable HTTP, tree-sitter-bash AST policy engine, and VAPID Web Push PWA approval console"
+
+[dependencies]
+# Async runtime & HTTP framework
+tokio = { version = "1.45", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures-util = "0.3"
+axum = { version = "0.8", features = ["macros"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+rust-embed = "8.5"
+mime_guess = "2.0"
+http = "1.3"
+
+# Serialization & CLI
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+clap = { version = "4.5", features = ["derive"] }
+
+# Pure-Rust async SSH
+russh = "0.66"
+
+# Bash AST parser
+tree-sitter = "0.25"
+tree-sitter-bash = "0.25"
+
+# Storage, time & IDs
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "chrono", "migrate"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.16", features = ["v7", "serde"] }
+
+# Pure-Rust Web Push (VAPID + RFC8188) & HTTP client (rustls)
+web-push-native = "0.6"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "charset"] }
+base64 = "0.22"
+base64ct = { version = "1.6", features = ["alloc"] }
+
+# Security & Auth
+argon2 = "0.5"
+rand = "0.8"
+subtle = "2.6"
+
+# Regex, Errors & Tracing
+regex = "1.11"
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[dev-dependencies]
+tempfile = "3.19"
+tower = { version = "0.5", features = ["util"] }
